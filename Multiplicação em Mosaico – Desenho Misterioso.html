@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Multiplicação em Mosaico – Desenho Misterioso</title>
+<meta name="claude:search" content="Página interativa da atividade “Multiplicação em Mosaico – Desenho Misterioso”: uma grade 12×12 de multiplicações, cada quadradinho pintado conforme a legenda de cores (amarelo, azul, vermelho e outras). Ao tocar em um quadradinho abre a conta armada, a multiplicação na vertical com os produtos parciais e a soma. Parecida com folhas de pintar por resultado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f7fd;--gl:#dbe5f4;--card:#fff;--ink:#1b2340;--mut:#58607a;--line:#c5d0e6;--sh:0 12px 40px rgba(20,30,70,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12162a;--gl:#1b2140;--card:#1e2442;--ink:#eef1ff;--mut:#a4abc9;--line:#3a4268;--sh:0 12px 40px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12162a;--gl:#1b2140;--card:#1e2442;--ink:#eef1ff;--mut:#a4abc9;--line:#3a4268;--sh:0 12px 40px rgba(0,0,0,.7)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px 14px 32px}
+h1,h2,.calc{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+h1{font-size:clamp(1.35rem,5vw,2.2rem);line-height:1.12;margin:.2em 0 .25em}
+h1 span{display:block;font-size:.62em;font-weight:600;color:var(--mut)}
+.sub{margin:0 0 12px;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:7px;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 4px}
+.chip .n{margin-left:2px;min-width:1.6em;text-align:center;border-radius:999px;background:var(--line);padding:0 6px;font-size:.78rem}
+.sw{display:inline-block;width:18px;height:18px;border-radius:6px;border:1px solid rgba(0,0,0,.3);flex:none}
+.tool{margin:12px 0;font-size:.92rem}
+.tool label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.wrap{overflow-x:auto;border:3px solid var(--ink);border-radius:12px;background:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(62px,1fr));gap:1px;min-width:760px}
+.cell{font:inherit;border:0;margin:0;padding:9px 2px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.cell b{font-size:.88rem;white-space:nowrap}
+.cell small{font-size:.76rem;opacity:.85}
+.nores .cell small{display:none}
+.cell:hover{filter:brightness(1.1)}
+.cell:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(8,12,30,.6);z-index:9}
+.ov.on{display:flex}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);width:min(440px,100%);max-height:100%;overflow:auto;padding:18px 20px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd h2{margin:0;font-size:1.3rem}
+.x{font:inherit;font-size:1.5rem;line-height:1;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.cw{display:flex;justify-content:center;margin:16px 0 12px}
+.calc{font-weight:800;font-size:clamp(1.9rem,9vw,2.7rem);line-height:1.2}
+.row{display:flex}
+.d{display:block;width:1.1em;text-align:center;font-style:normal}
+.z{opacity:.3}
+.ln{height:0;border-top:4px solid var(--ink);margin:6px 0;border-radius:2px}
+.tot{border-radius:8px}
+.st{margin:8px 0;padding-left:1.3em;color:var(--mut);font-size:.95rem}
+.st b{color:var(--ink)}
+.res{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Multiplicação em Mosaico <span>Desenho Misterioso</span></h1>
+<p class="sub">Toque (ou clique) em um quadradinho para ver a conta armada.</p>
+<div class="leg" id="leg"></div>
+<div class="tool"><label><input type="checkbox" id="sr" checked> Mostrar o resultado dentro dos quadrinhos</label></div>
+<div class="wrap"><div class="grid" id="grid"></div></div>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Conta armada"><div class="card" id="card"></div></div>
+<script>
+const E="12x34 15x27 18x45 21x36 14x48 17x29 13x52 19x37 16x49 20x33 21x28 17x41 16x35 20x28 14x53 18x31 12x47 21x39 15x56 17x33 19x42 13x58 20x36 16x44 13x46 17x38 20x31 15x52 19x34 14x49 18x37 21x41 16x55 12x48 17x40 20x35 18x33 14x57 21x29 16x50 13x54 19x36 15x48 17x45 20x32 14x51 18x47 16x39 15x49 19x35 12x59 17x42 20x37 13x53 18x40 21x32 14x55 16x47 19x33 15x51 17x46 13x57 20x34 18x38 15x53 12x49 16x52 19x31 21x35 14x50 17x44 20x39 14x52 18x36 15x48 20x33 17x47 13x51 19x37 16x45 12x58 21x30 18x42 15x55 20x36 16x49 13x55 17x41 19x34 14x57 21x33 18x40 15x52 12x46 20x31 17x48 13x50 19x38 16x51 20x35 14x53 18x37 21x39 15x47 17x44 12x52 16x46 19x32 18x41 15x55 12x48 17x36 20x38 14x51 19x35 16x49 21x34 13x56 18x45 15x53 21x37 17x49 14x58 19x33 16x46 20x32 15x51 18x39 13x54 17x42 20x30 14x55 16x52 20x37 18x44 15x56 21x31 17x45 14x53 19x36 12x50 16x48 18x41 20x34".split(" ").map(s=>s.split("x").map(Number));
+const C=[[360,539,"Amarelo","#ffd93b","#2b2400"],[540,719,"Azul","#3d7fe0","#fff"],[720,899,"Vermelho","#e0443a","#fff"],[900,1079,"Verde","#3fa65a","#fff"],[1080,1259,"Roxo","#8a5cc7","#fff"],[1260,1439,"Laranja","#f39229","#2b1700"],[1440,1619,"Rosa","#f28bb4","#3a0f22"],[1620,Infinity,"Marrom","#8a5a3c","#fff"]];
+const nm=["unidades","dezenas","centenas","milhares"];
+const $=id=>document.getElementById(id);
+const col=n=>C.find(c=>n>=c[0]&&n<=c[1])||C[0];
+const rng=c=>c[1]==Infinity?c[0]+" ou mais":c[0]+" a "+c[1];
+
+$("leg").innerHTML=C.map(c=>{const k=E.filter(([a,b])=>col(a*b)===c).length;return `<span class="chip"><i class="sw" style="background:${c[3]}"></i>${rng(c)} (${c[2]})<b class="n">${k}</b></span>`}).join("");
+
+$("grid").innerHTML=E.map(([a,b],i)=>{const n=a*b,c=col(n);return `<button class="cell" data-i="${i}" style="background:${c[3]};color:${c[4]}" aria-label="${a} vezes ${b}, resultado ${n}"><b>${a}×${b}</b><small>${n}</small></button>`}).join("");
+
+function arm(a,b,c){
+  const A=""+a,B=""+b,t=""+a*b,
+  ps=[...A].reverse().map(Number).map((d,i)=>({d,i,s:d?""+b*d:"0".repeat(B.length),v:b*d*10**i})),
+  N=Math.max(t.length,B.length,A.length,...ps.map(p=>p.s.length+p.i))+1;
+  const R=(s,op="",z=0)=>{
+    let h='<div class="row">';const j0=N-s.length-z;
+    for(let k=0;k<N;k++){
+      const j=k-j0;let ch="",cl="d";
+      if(!k&&op)ch=op;
+      else if(j>=0){if(j<s.length)ch=s[j];else{ch="0";cl+=" z"}}
+      h+=`<i class="${cl}">${ch}</i>`;
+    }
+    return h+"</div>";
+  };
+  let h=R(B)+R(A,"×")+'<div class="ln"></div>';
+  ps.forEach((p,i)=>{h+=R(p.s,ps.length>1&&i==ps.length-1?"+":"",p.i)});
+  h+=`<div class="ln"></div><div class="tot" style="background:${c[3]};color:${c[4]}">${R(t)}</div>`;
+  const st=ps.map(p=>`<li>${B} × ${p.d} (${nm[p.i]}) = ${b*p.d}${p.i?`, deslocado ${p.i} casa${p.i>1?"s":""}: <b>${p.v}</b>`:""}</li>`).join("")+`<li>${ps.map(p=>p.v).join(" + ")} = <b>${t}</b></li>`;
+  return [h,st];
+}
+
+function show(i){
+  const [a,b]=E[i],n=a*b,c=col(n),[h,st]=arm(a,b,c);
+  $("card").innerHTML=`<div class="hd"><h2>${a} × ${b}</h2><button class="x" aria-label="Fechar">×</button></div><div class="cw"><div class="calc" role="img" aria-label="${b} vezes ${a} é igual a ${n}">${h}</div></div><ol class="st">${st}</ol><p class="res"><i class="sw" style="background:${c[3]}"></i><span>Resultado <b>${n}</b>, faixa de ${rng(c)}: pintar de <b>${c[2]}</b>.</span></p>`;
+  $("ov").classList.add("on");
+  $("card").querySelector(".x").focus();
+}
+
+$("grid").onclick=e=>{const t=e.target.closest(".cell");if(t)show(+t.dataset.i)};
+$("ov").onclick=e=>{if(e.target.id=="ov"||e.target.closest(".x"))$("ov").classList.remove("on")};
+addEventListener("keydown",e=>{if(e.key=="Escape")$("ov").classList.remove("on")});
+$("sr").onchange=e=>document.body.classList.toggle("nores",!e.target.checked);
+</script>
+</body>
+</html>
